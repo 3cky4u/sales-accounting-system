@@ -120,11 +120,11 @@
                     <td>{{ item.category_name }}</td>
                     {% if sale.status == 'draft' %}
                     <td colspan="3">
-                        <form method="post" action="{{ url_for('edit_sale_item', sale_id=sale.id, item_id=item.id) }}" class="inline-form" style="justify-content:flex-end; width:100%;">
+                        <form method="post" action="{{ url_for('edit_sale_item', sale_id=sale.id, item_id=item.id) }}" class="inline-form" style="justify-content:flex-end; flex-wrap:wrap; gap:6px; width:100%;">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                            <input type="number" name="quantity" min="1" step="1" value="{{ item.quantity }}" style="width:72px;" title="Количество" required>
-                            <input type="number" name="unit_price" min="0" step="0.01" value="{{ '%.2f'|format(item.unit_price) }}" style="width:105px;" title="Цена" required>
-                            <input type="number" name="discount_percent" min="0" max="100" step="0.01" value="{{ '%.2f'|format(item.discount_percent) }}" style="width:82px;" title="Скидка %" required>
+                            <input type="number" name="quantity" min="1" step="1" value="{{ item.quantity }}" style="width:72px;" aria-label="Количество" title="Количество (шт.)" required><span class="subtitle">шт.</span>
+                            <input type="number" name="unit_price" min="0" step="0.01" value="{{ '%.2f'|format(item.unit_price) }}" style="width:105px;" aria-label="Цена" title="Цена продажи (₽)" required><span class="subtitle">₽</span>
+                            <input type="number" name="discount_percent" min="0" max="100" step="0.01" value="{{ '%.2f'|format(item.discount_percent) }}" style="width:82px;" aria-label="Скидка" title="Скидка (%)" required><span class="subtitle">%</span>
                             <button type="submit" class="btn btn-secondary btn-sm">Сохранить</button>
                         </form>
                     </td>
@@ -163,3 +163,4 @@
 </div>
 {% endif %}
 {% endblock %}
+
