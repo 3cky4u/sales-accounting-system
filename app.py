@@ -57,7 +57,7 @@ def today_moscow_str() -> str:
 
 def create_app(db_path: str | None = None) -> Flask:
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "sales-coursework-local-key-2026")
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     app.config["DATABASE"] = db_path or os.path.join(BASE_DIR, "sales.db")
 
     def get_db() -> sqlite3.Connection:
@@ -449,6 +449,55 @@ def create_app(db_path: str | None = None) -> Flask:
         db.commit()
         flash("Позиция добавлена в черновик.", "success")
         return redirect(url_for("new_sale", sale_id=sale_id))
+    @app.route("/sales/<int:sale_id>/items/<int:item_id>/edit", methods=["POST"])
+    def edit_sale_item(sale_id: int, item_id: int):
+        check_csrf()
+        db = get_db()
+        sale = db.execute("SELECT status FROM sales WHERE id = ?", (sale_id,)).fetchone()
+        if sale is None:
+            abort(404)
+        if sale["status"] != "draft":
+            flash("Редактировать позиции можно только в черновике продажи.", "error")
+            return redirect(url_for("new_sale", sale_id=sale_id))
+
+        item = db.execute(
+            "SELECT id FROM sale_items WHERE id = ? AND sale_id = ?",
+            (item_id, sale_id),
+        ).fetchone()
+        if item is None:
+            abort(404)
+
+        qty_input = request.form.get("quantity", "1")
+        price_input = request.form.get("unit_price", "0")
+        discount_input = request.form.get("discount_percent", "0")
+
+        try:
+            quantity, unit_price, discount = validate_line_input(qty_input, price_input, discount_input)
+        except ValueError as err:
+            flash(str(err), "error")
+            return redirect(url_for("new_sale", sale_id=sale_id))
+
+        line_total = calculate_line_total(quantity, unit_price, discount)
+        db.execute(
+            """
+            UPDATE sale_items
+            SET quantity = ?, unit_price = ?, discount_percent = ?, line_total = ?
+            WHERE id = ? AND sale_id = ?
+            """,
+            (
+                quantity,
+                f"{unit_price:.2f}",
+                f"{discount:.2f}",
+                f"{line_total:.2f}",
+                item_id,
+                sale_id,
+            ),
+        )
+        db.execute("UPDATE sales SET updated_at = ? WHERE id = ?", (now_moscow_str(), sale_id))
+        db.commit()
+        flash("Позиция в черновике обновлена.", "success")
+        return redirect(url_for("new_sale", sale_id=sale_id))
+
     @app.route("/sales/<int:sale_id>/items/<int:item_id>/delete", methods=["POST"])
     def delete_sale_item(sale_id: int, item_id: int):
         check_csrf()
@@ -678,5 +727,6 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
+
 
 
