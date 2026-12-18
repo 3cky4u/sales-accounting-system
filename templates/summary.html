@@ -1,0 +1,149 @@
+﻿{% extends "base.html" %}
+{% block title %}Сводка продаж — Учёт продаж{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Сводка по продажам</h1>
+        <p class="subtitle">Аналитика, графики и показатели строго по завершённым продажам</p>
+    </div>
+</div>
+
+<div class="card">
+    <form method="get" action="{{ url_for('summary') }}" class="form-row">
+        <div class="field" style="max-width: 190px;">
+            <label for="sum_from">Дата с</label>
+            <input id="sum_from" name="date_from" type="date" value="{{ date_from }}">
+        </div>
+        <div class="field" style="max-width: 190px;">
+            <label for="sum_to">Дата по (включительно)</label>
+            <input id="sum_to" name="date_to" type="date" value="{{ date_to }}">
+        </div>
+        <button type="submit" class="btn">Показать</button>
+        <a href="{{ url_for('summary') }}" class="btn btn-secondary">За всё время</a>
+    </form>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-days="0">Сегодня</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-days="7">За 7 дней</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-days="30">За 30 дней</button>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="card" style="margin-bottom:0;">
+        <div class="kpi-label">Общая выручка</div>
+        <div class="kpi-value accent">{{ format_money(metrics.revenue) }}</div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+        <div class="kpi-label">Завершённых продаж</div>
+        <div class="kpi-value">{{ metrics.sales_count }}</div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+        <div class="kpi-label">Продано единиц товара</div>
+        <div class="kpi-value">{{ metrics.units_sold }} шт.</div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+        <div class="kpi-label">Средний чек</div>
+        <div class="kpi-value">{{ format_money(metrics.avg_check) }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="margin:0;">Курс ЦБ РФ и эквивалент выручки</h2>
+        {% if cbr and cbr.ok %}
+            <span class="badge badge-completed">Онлайн · ЦБ РФ ({{ cbr.date }})</span>
+        {% else %}
+            <span class="badge badge-draft">Офлайн-режим</span>
+        {% endif %}
+    </div>
+    {% if cbr and cbr.ok and cbr.rates %}
+        <div class="kpi-grid" style="margin-bottom:0;">
+            {% for r in cbr.rates %}
+            <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;">
+                <div class="kpi-label">1 {{ r.code }} = {{ r.rate }} ₽</div>
+                <div style="font-size: 19px; font-weight: 700; color: var(--accent-hover);">{{ r.converted }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="subtitle">Актуальные курсы валют временно недоступны без подключения к интернету. Основные расчёты в рублях работают штатно.</div>
+    {% endif %}
+</div>
+
+{% if completed_sales %}
+<div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+        <h2>Динамика выручки по дням</h2>
+        <div id="daily-chart" style="display:flex; align-items:flex-end; gap:6px; height:170px; padding-top:16px; border-bottom:1px solid var(--border);"></div>
+        <div class="subtitle" style="margin-top:8px;">Наведите на столбец, чтобы увидеть дату и сумму за день</div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+        <h2>Выручка по категориям</h2>
+        <div id="category-bars" style="display:flex; flex-direction:column; gap:12px; margin-top:8px;"></div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <h2>Топ-5 продаваемых товаров</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Артикул</th>
+                <th>Товар</th>
+                <th>Категория</th>
+                <th class="num">Продано</th>
+                <th class="num">Выручка</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in analytics.top_products %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><code>{{ p.sku }}</code></td>
+                <td><div class="prod-cell"><span class="prod-thumb" data-product-sku="{{ p.sku }}"></span><span>{{ p.name }}</span></div></td>
+                <td>{{ p.category }}</td>
+                <td class="num">{{ p.units }} шт.</td>
+                <td class="num"><strong>{{ format_money(p.revenue) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:18px;">
+    <h2>Завершённые продажи в расчёте ({{ completed_sales|length }})</h2>
+    {% if completed_sales %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Дата</th>
+                    <th class="num">Позиций</th>
+                    <th class="num">Единиц</th>
+                    <th class="num">Сумма чека</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in completed_sales %}
+                <tr>
+                    <td>№{{ s.id }}</td>
+                    <td>{{ s.sale_date }}</td>
+                    <td class="num">{{ s['items']|length }}</td>
+                    <td class="num">{{ s.units }}</td>
+                    <td class="num"><strong>{{ format_money(s.total) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">За выбранный период завершённых продаж нет — все показатели равны 0.</div>
+    {% endif %}
+</div>
+
+<script id="analytics-data" type="application/json">{{ analytics | tojson }}</script>
+{% endblock %}
+

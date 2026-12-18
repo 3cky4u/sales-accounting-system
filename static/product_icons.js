@@ -1,0 +1,23 @@
+﻿const PRODUCT_ICONS = {
+    "DRK-001": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#132a35"/><path d="M15 7h6v3h-6V7zm-1 4h8l2 5v11a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V16l2-5z" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.6"/><path d="M13 20h10" stroke="#7dd3fc" stroke-width="1.5"/></svg>`,
+    "DRK-002": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#2a1f14"/><rect x="10" y="9" width="16" height="18" rx="2.5" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="1.6"/><path d="M18 9v6m-3 0h6v6h-6v-6z" stroke="#fcd34d" stroke-width="1.4"/></svg>`,
+    "DRK-003": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#172b1c"/><rect x="11" y="10" width="14" height="18" rx="2" fill="#4ade80" fill-opacity="0.22" stroke="#4ade80" stroke-width="1.6"/><path d="M21 10l3-3M18 16c-2.5 0-4 1.8-4 4s1.5 4 4 4 4-1.8 4-4-1.5-4-4-4z" stroke="#86efac" stroke-width="1.5"/></svg>`,
+    "BAK-001": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#2b2114"/><ellipse cx="18" cy="19" rx="10" ry="6" transform="rotate(-18 18 19)" fill="#fbbf24" fill-opacity="0.25" stroke="#fbbf24" stroke-width="1.6"/><path d="M14 17l2 3m3-4l2 3m3-4l1.5 2.5" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    "BAK-002": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#271a1c"/><rect x="11" y="8" width="14" height="20" rx="2" fill="#c084fc" fill-opacity="0.2" stroke="#d97706" stroke-width="1.6"/><path d="M11 15h14M11 21h14M18 8v20" stroke="#fbbf24" stroke-width="1.3"/></svg>`,
+    "BAK-003": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#2b2216"/><circle cx="18" cy="18" r="9" fill="#f59e0b" fill-opacity="0.24" stroke="#f59e0b" stroke-width="1.6"/><circle cx="15" cy="15" r="1.3" fill="#fde68a"/><circle cx="21" cy="16" r="1.3" fill="#fde68a"/><circle cx="17" cy="21" r="1.3" fill="#fde68a"/></svg>`,
+    "GRO-001": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#292412"/><path d="M13 27L22 9M16 28L25 10M11 25L20 8" stroke="#facc15" stroke-width="1.7" stroke-linecap="round"/><rect x="12" y="16" width="12" height="5" rx="1" fill="#14b8a6" fill-opacity="0.35" stroke="#2dd4bf" stroke-width="1.2"/></svg>`,
+    "GRO-002": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#261d17"/><path d="M11 12h14l-1.5 16h-11L11 12z" fill="#d97706" fill-opacity="0.24" stroke="#f59e0b" stroke-width="1.6"/><circle cx="16" cy="19" r="1.2" fill="#fcd34d"/><circle cx="20" cy="18" r="1.2" fill="#fcd34d"/><circle cx="18" cy="22" r="1.2" fill="#fcd34d"/></svg>`,
+    "GRO-003": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#272411"/><path d="M15 7h6v3h-6V7zm-2 5h10l1 5v10a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V17l1-5z" fill="#eab308" fill-opacity="0.25" stroke="#eab308" stroke-width="1.6"/><path d="M18 17c-1.5 2-2.5 3.2-2.5 4.5a2.5 2.5 0 0 0 5 0c0-1.3-1-2.5-2.5-4.5z" fill="#fde047"/></svg>`,
+    "HSH-001": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#142929"/><rect x="9" y="15" width="18" height="11" rx="2" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="1.6"/><path d="M14 15c0-3 2-5 4-5s4 2 4 5" stroke="#99f6e4" stroke-width="1.5"/></svg>`,
+    "HSH-002": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#182232"/><rect x="11" y="12" width="14" height="15" rx="3" fill="#60a5fa" fill-opacity="0.22" stroke="#60a5fa" stroke-width="1.6"/><path d="M15 12V9h6v3" stroke="#93c5fd" stroke-width="1.5"/></svg>`,
+    "HSH-003": `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#132b27"/><path d="M16 7h4v3h-4V7zm-3 5h10l1.5 5v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9L13 12z" fill="#14b8a6" fill-opacity="0.25" stroke="#14b8a6" stroke-width="1.6"/><circle cx="16" cy="20" r="1.4" stroke="#5eead4" stroke-width="1.2"/><circle cx="20.5" cy="22" r="1.8" stroke="#5eead4" stroke-width="1.2"/></svg>`
+};
+
+const FALLBACK_ICON = `<svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#1f2937"/><rect x="10" y="10" width="16" height="16" rx="3" stroke="#2dd4bf" stroke-width="1.6"/><path d="M14 18h8M18 14v8" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-product-sku]").forEach((el) => {
+        const sku = (el.getAttribute("data-product-sku") || "").trim();
+        el.innerHTML = PRODUCT_ICONS[sku] || FALLBACK_ICON;
+    });
+});

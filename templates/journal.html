@@ -1,0 +1,106 @@
+﻿{% extends "base.html" %}
+{% block title %}Журнал продаж — Учёт продаж{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Журнал продаж</h1>
+        <p class="subtitle">Фильтрация по периоду и статусу, просмотр позиций, отмена и экспорт в CSV</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('export_journal_csv', date_from=date_from, date_to=date_to, status=status_filter) }}">
+        Скачать CSV
+    </a>
+</div>
+
+<div class="card">
+    <form method="get" action="{{ url_for('journal') }}" class="form-row">
+        <div class="field" style="max-width: 190px;">
+            <label for="date_from">Дата с</label>
+            <input id="date_from" name="date_from" type="date" value="{{ date_from }}">
+        </div>
+        <div class="field" style="max-width: 190px;">
+            <label for="date_to">Дата по (включительно)</label>
+            <input id="date_to" name="date_to" type="date" value="{{ date_to }}">
+        </div>
+        <div class="field" style="max-width: 200px;">
+            <label for="status">Статус</label>
+            <select id="status" name="status">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Все статусы</option>
+                <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Черновик</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Завершена</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Отменена</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Применить</button>
+        <a href="{{ url_for('journal') }}" class="btn btn-secondary">Сбросить</a>
+    </form>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-days="0">Сегодня</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-days="7">За 7 дней</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-days="30">За 30 дней</button>
+    </div>
+</div>
+
+{% if sales %}
+    {% for s in sales %}
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+                <strong>Продажа №{{ s.id }}</strong> · Дата: <strong>{{ s.sale_date }}</strong>
+                <span class="badge badge-{{ s.status }}" style="margin-left:8px;">{{ status_labels[s.status] }}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span>Сумма: <strong class="sum-{{ s.status }}">{{ format_money(s.total) }}</strong></span>
+                {% if s.status == 'draft' %}
+                    <a href="{{ url_for('new_sale', sale_id=s.id) }}" class="btn btn-secondary btn-sm">Открыть черновик</a>
+                {% elif s.status == 'completed' %}
+                    <a href="{{ url_for('sale_receipt', sale_id=s.id) }}" class="btn btn-secondary btn-sm">Бланк / Печать</a>
+                    <form method="post" action="{{ url_for('cancel_sale', sale_id=s.id) }}" style="margin:0;" onsubmit="return confirm('Отменить завершённую продажу? Это действие нельзя отменить.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Отменить продажу</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if s['items'] %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Артикул</th>
+                    <th>Товар</th>
+                    <th>Категория</th>
+                    <th class="num">Кол-во</th>
+                    <th class="num">Цена</th>
+                    <th class="num">Скидка</th>
+                    <th class="num">Сумма строки</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in s['items'] %}
+                <tr>
+                    <td><code>{{ item.product_sku }}</code></td>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.category_name }}</td>
+                    <td class="num">{{ item.quantity }}</td>
+                    <td class="num">{{ format_money(item.unit_price) }}</td>
+                    <td class="num">{{ format_percent(item.discount_percent) }}</td>
+                    <td class="num">{{ format_money(item.line_total) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="subtitle">В черновике ещё нет позиций.</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="empty-state">По заданным условиям продаж не найдено.</div>
+    </div>
+{% endif %}
+{% endblock %}
+
+
+

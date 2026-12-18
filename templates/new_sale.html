@@ -1,0 +1,156 @@
+﻿{% extends "base.html" %}
+{% block title %}Новая продажа — Учёт продаж{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Новая продажа</h1>
+        <p class="subtitle">Формирование многострочного черновика и фиксация продажи</p>
+    </div>
+    {% if sale %}
+        <a href="{{ url_for('new_sale') }}" class="btn btn-secondary">+ Новый черновик</a>
+    {% endif %}
+</div>
+
+{% if not sale %}
+<div class="card">
+    <h2>Создать черновик продажи</h2>
+    <form method="post" action="{{ url_for('create_draft') }}" class="form-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field" style="max-width: 220px;">
+            <label for="sale_date">Дата продажи (ГГГГ-ММ-ДД)</label>
+            <input id="sale_date" name="sale_date" type="date" value="{{ today }}" required>
+        </div>
+        <button type="submit" class="btn">Создать черновик</button>
+    </form>
+</div>
+{% else %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+        <div>
+            <h2 style="margin:0;">Продажа №{{ sale.id }}</h2>
+            <span class="subtitle">Создана: {{ sale.created_at }} · Обновлена: {{ sale.updated_at }}</span>
+        </div>
+        <div>
+            <span class="badge badge-{{ sale.status }}">{{ status_labels[sale.status] }}</span>
+        </div>
+    </div>
+
+    {% if sale.status == 'draft' %}
+    <form method="post" action="{{ url_for('update_draft_date', sale_id=sale.id) }}" class="form-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field" style="max-width: 220px;">
+            <label for="draft_date">Дата продажи</label>
+            <input id="draft_date" name="sale_date" type="date" value="{{ sale.sale_date }}" required>
+        </div>
+        <button type="submit" class="btn btn-secondary">Сохранить дату</button>
+    </form>
+    {% else %}
+        <p class="subtitle">Дата продажи: <strong>{{ sale.sale_date }}</strong>. Документ закрыт для редактирования.</p>
+    {% endif %}
+</div>
+
+{% if sale.status == 'draft' %}
+<div class="card">
+    <h2>Добавить позицию в чек</h2>
+    {% if products %}
+    <div id="selected-product-card" style="display:flex; align-items:center; gap:12px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px;">
+        <span id="selected-product-thumb" class="prod-thumb" data-product-sku="{{ products[0].sku }}"></span>
+        <div>
+            <div id="selected-product-title" style="font-weight:600;">{{ products[0].name }}</div>
+            <div id="selected-product-meta" class="subtitle">Артикул: {{ products[0].sku }} · Категория: {{ products[0].category_name }} · Базовая цена: {{ products[0].current_price }} ₽</div>
+        </div>
+    </div>
+    <form method="post" action="{{ url_for('add_sale_item', sale_id=sale.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-row">
+            <div class="field" style="min-width: 240px;">
+                <label for="product_id">Товар</label>
+                <select id="product_id" name="product_id" required>
+                    {% for p in products %}
+                        <option value="{{ p.id }}" data-price="{{ p.current_price }}" data-sku="{{ p.sku }}" data-name="{{ p.name }}" data-category="{{ p.category_name }}">{{ p.sku }} — {{ p.name }} ({{ format_money(p.current_price) }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field" style="max-width: 120px;">
+                <label for="quantity">Кол-во</label>
+                <input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required>
+            </div>
+            <div class="field" style="max-width: 150px;">
+                <label for="unit_price">Цена продажи (₽)</label>
+                <input id="unit_price" name="unit_price" type="number" step="0.01" min="0" value="{{ products[0].current_price }}" required>
+            </div>
+            <div class="field" style="max-width: 130px;">
+                <label for="discount_percent">Скидка (%)</label>
+                <input id="discount_percent" name="discount_percent" type="number" step="0.01" min="0" max="100" value="0" required>
+            </div>
+            <button type="submit" class="btn">Добавить строку</button>
+        </div>
+        <div style="margin-top: 10px; font-size: 13px; color: var(--muted);">
+            Предварительная сумма строки: <strong id="line-preview" style="color: var(--accent-hover);">0,00 ₽</strong>
+        </div>
+    </form>
+    {% else %}
+        <div class="empty-state">В каталоге нет товаров. Сначала добавьте товар во вкладке «Каталог».</div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Состав продажи ({{ sale['items']|length }} поз., {{ sale.units }} шт.)</h2>
+    {% if sale['items'] %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Артикул</th>
+                    <th>Товар</th>
+                    <th>Категория</th>
+                    <th class="num">Кол-во</th>
+                    <th class="num">Цена</th>
+                    <th class="num">Скидка</th>
+                    <th class="num">Сумма строки</th>
+                    {% if sale.status == 'draft' %}<th></th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in sale['items'] %}
+                <tr>
+                    <td><code>{{ item.product_sku }}</code></td>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.category_name }}</td>
+                    <td class="num">{{ item.quantity }}</td>
+                    <td class="num">{{ format_money(item.unit_price) }}</td>
+                    <td class="num">{{ format_percent(item.discount_percent) }}</td>
+                    <td class="num"><strong>{{ format_money(item.line_total) }}</strong></td>
+                    {% if sale.status == 'draft' %}
+                    <td class="num">
+                        <form method="post" action="{{ url_for('delete_sale_item', sale_id=sale.id, item_id=item.id) }}" onsubmit="return confirm('Удалить эту позицию из черновика?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding-top:14px; border-top:1px solid var(--border); flex-wrap:wrap; gap:12px;">
+            <div style="font-size: 18px;">
+                Итого по продаже: <strong style="color: var(--accent-hover);">{{ format_money(sale.total) }}</strong>
+            </div>
+            {% if sale.status == 'draft' %}
+            <form method="post" action="{{ url_for('complete_sale', sale_id=sale.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn">Завершить продажу</button>
+            </form>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="empty-state">В черновике пока нет позиций. Добавьте хотя бы один товар выше.</div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+
