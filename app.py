@@ -47,7 +47,7 @@ STATUS_LABELS = {
 
 def now_moscow_str() -> str:
     """Текущее время по Москве в понятном формате."""
-    return datetime.now(MOSCOW_TZ).strftime("%Y-%m-%d %H:%M:%S")
+    return datetime.now(MOSCOW_TZ).strftime("%Y-%m-%d %H:%M:%S+03:00")
 
 
 def today_moscow_str() -> str:

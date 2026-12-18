@@ -98,7 +98,7 @@ def seed_database(db_path: str | None = None) -> None:
         for days_ago, status, lines in DEMO_SALES_SPEC:
             sale_dt = now_dt - timedelta(days=days_ago)
             sale_date_str = sale_dt.strftime("%Y-%m-%d")
-            ts_str = sale_dt.strftime("%Y-%m-%d %H:%M:%S")
+            ts_str = sale_dt.strftime("%Y-%m-%d %H:%M:%S+03:00")
 
             cur = conn.execute(
                 """

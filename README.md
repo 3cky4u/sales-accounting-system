@@ -15,6 +15,7 @@
 1. Установить зависимости:
 ```powershell
 cd C:\projects\sales_app
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
