@@ -118,17 +118,28 @@
                     <td><code>{{ item.product_sku }}</code></td>
                     <td>{{ item.product_name }}</td>
                     <td>{{ item.category_name }}</td>
-                    <td class="num">{{ item.quantity }}</td>
-                    <td class="num">{{ format_money(item.unit_price) }}</td>
-                    <td class="num">{{ format_percent(item.discount_percent) }}</td>
-                    <td class="num"><strong>{{ format_money(item.line_total) }}</strong></td>
                     {% if sale.status == 'draft' %}
+                    <td colspan="3">
+                        <form method="post" action="{{ url_for('edit_sale_item', sale_id=sale.id, item_id=item.id) }}" class="inline-form" style="justify-content:flex-end; width:100%;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="number" name="quantity" min="1" step="1" value="{{ item.quantity }}" style="width:72px;" title="Количество" required>
+                            <input type="number" name="unit_price" min="0" step="0.01" value="{{ '%.2f'|format(item.unit_price) }}" style="width:105px;" title="Цена" required>
+                            <input type="number" name="discount_percent" min="0" max="100" step="0.01" value="{{ '%.2f'|format(item.discount_percent) }}" style="width:82px;" title="Скидка %" required>
+                            <button type="submit" class="btn btn-secondary btn-sm">Сохранить</button>
+                        </form>
+                    </td>
+                    <td class="num"><strong>{{ format_money(item.line_total) }}</strong></td>
                     <td class="num">
                         <form method="post" action="{{ url_for('delete_sale_item', sale_id=sale.id, item_id=item.id) }}" onsubmit="return confirm('Удалить эту позицию из черновика?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                             <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
                         </form>
                     </td>
+                    {% else %}
+                    <td class="num">{{ item.quantity }}</td>
+                    <td class="num">{{ format_money(item.unit_price) }}</td>
+                    <td class="num">{{ format_percent(item.discount_percent) }}</td>
+                    <td class="num"><strong>{{ format_money(item.line_total) }}</strong></td>
                     {% endif %}
                 </tr>
                 {% endfor %}
@@ -152,6 +163,3 @@
 </div>
 {% endif %}
 {% endblock %}
-
-
-
