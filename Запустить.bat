@@ -21,10 +21,15 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 echo [2/3] Proverka i ustanovka zavisimostey...
-".venv\Scripts\python.exe" -m pip install -r requirements.txt -q --disable-pip-version-check
+".venv\Scripts\python.exe" -m pip install -r requirements.txt -q --disable-pip-version-check --timeout 10
+if errorlevel 1 (
+    echo Perekluchenie na rezervnoye zerkalo Yandex...
+    ".venv\Scripts\python.exe" -m pip install -r requirements.txt -i https://yandex.ru -q --disable-pip-version-check
+)
 
 echo [3/3] Podgotovka bazy dannykh i zapusk servera...
 ".venv\Scripts\python.exe" seed_demo.py
 start "" http://127.0.0.1:5000
 ".venv\Scripts\python.exe" app.py
 pause
+
